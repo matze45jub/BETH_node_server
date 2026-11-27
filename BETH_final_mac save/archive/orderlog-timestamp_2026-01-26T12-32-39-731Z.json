@@ -1,0 +1,19 @@
+[
+  {
+    "id": "123232657_frank_R1_T1_P1_Hefeweizen_3_80_",
+    "bedienung": "frank",
+    "row": "1",
+    "table": 1,
+    "person": 1,
+    "order": {
+      "Hefeweizen 3.80€": {
+        "name": "Hefeweizen 3.80€",
+        "price": 3.8,
+        "quantity": 1,
+        "category": "getraenke"
+      }
+    },
+    "status": "offen",
+    "timestamp": 1769427152657
+  }
+]

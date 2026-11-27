@@ -1,0 +1,36 @@
+[
+  {
+    "id": "101935667_mac_R1_T1_P1_Bratwurst__gezwickt_3_50_",
+    "bedienung": "mac",
+    "row": "1",
+    "table": 1,
+    "person": 1,
+    "order": {
+      "Bratwurst, gezwickt 3.50€": {
+        "name": "Bratwurst, gezwickt 3.50€",
+        "price": 3.5,
+        "quantity": 1,
+        "category": "essen"
+      }
+    },
+    "status": "ausgegeben",
+    "timestamp": 1769159975669
+  },
+  {
+    "id": "101951839_mac_R1_T1_P1_Apfelschorle_2_00_",
+    "bedienung": "mac",
+    "row": "1",
+    "table": 1,
+    "person": 1,
+    "order": {
+      "Apfelschorle 2.00€": {
+        "name": "Apfelschorle 2.00€",
+        "price": 2,
+        "quantity": 1,
+        "category": "getraenke"
+      }
+    },
+    "status": "offen",
+    "timestamp": 1769159991839
+  }
+]

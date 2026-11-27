@@ -1,0 +1,822 @@
+/* ========================================
+   BEDIENUNG.APP - Vollständiges Stylesheet
+   JBO Kürnach - Event Bestell-System
+======================================== */
+
+/* CSS Custom Properties (Theme) */
+:root {
+  /* Farben */
+  --bg-primary: #12171F;      /* Dunkles Anthrazit */
+  --bg-secondary: #1F2937;    /* Dunkelgrau */
+  --bg-card: #2D3A58;         /* Card Hintergrund */
+  --bg-header: #203040;       /* Header Gradient */
+  --accent-gold: #FFD54F;     /* Golden */
+  --accent-orange: #FFB300;   /* Orange Glow */
+  --text-light: #E0E6ED;      /* Helles Grau */
+  --text-dark: #12171F;       /* Dunkel */
+  --danger-red: #E74C3C;      /* Rot */
+  --success-green: #75A466;   /* Grün */
+  --blue-primary: #0275d8;    /* Blau */
+  
+  /* Spacing */
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 20px;
+  --spacing-xl: 24px;
+  
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+/* Reset & Base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-light);
+  font-size: 15px;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--bg-header), var(--bg-card));
+  color: var(--accent-gold);
+  text-align: center;
+  padding: var(--spacing-lg) 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+/* Bedienungsname Display */
+#bedienungContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  margin: var(--spacing-lg) 0;
+}
+
+#bedienungNameDisplay {
+  background: var(--bg-card);
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 15px rgba(255,213,79,0.4);
+  max-width: 180px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent-gold);
+  font-size: 14px;
+}
+
+/* Action Buttons */
+
+#actionButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin: var(--spacing-xl) 0;
+}
+
+
+.action-btn {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 160px;
+}
+
+.delete-own-btn {
+  background: var(--danger-red);
+  color: white;
+}
+
+.delete-own-btn:hover {
+  background: #c9302c;
+  transform: translateY(-1px);
+}
+
+.logout-btn {
+  background: var(--blue-primary);
+  color: white;
+}
+
+.logout-btn:hover {
+  background: #025aa5;
+  transform: translateY(-1px);
+}
+
+/* Navigation Container */
+.nav-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-sm);
+}
+
+.nav-row, .nav-table, .person-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-md);
+  margin: var(--spacing-lg) 0;
+}
+
+/* VERTIKALE ZENTRIERUNG - Reihen/Tische/Personen */
+.row-button, 
+.table-button, 
+.person-button {
+  display: flex;
+  align-items: center;      /* ← VERTIKAL zentrieren */
+  justify-content: center;  /* ← HORIZONTAL zentrieren */
+  height: 52px;             /* Feste Höhe */
+  line-height: 1.2;         /* Line-height zurücksetzen */
+  padding: 0 20px;          /* Nur horizontal padding */
+  
+  /* Bestehende Styles behalten */
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-light);
+  cursor: pointer;
+  font-weight: 700;
+  min-width: 110px;
+  white-space: nowrap;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+/* Zentrierung wie Personen-Buttons */
+.row-buttons, 
+.table-selection {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center !important;
+  gap: 12px;
+  margin: 15px auto;
+  max-width: 950px;
+  padding: 0 15px;
+}
+
+/* Container für perfekte Zentrierung */
+.nav-container {
+  max-width: 950px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 0 15px;
+}
+
+
+/* Navigation Buttons */
+.row-button, .table-button, .person-button {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-light);
+  cursor: pointer;
+  font-weight: 700;
+  min-width: 110px;
+  height: 52px;
+  line-height: 52px;
+  white-space: nowrap;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.row-button:hover, .table-button:hover, .person-button:hover {
+  background: #44587F;
+  border-color: var(--accent-gold);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255,213,79,0.3);
+}
+
+.row-button.active, .table-button.active, .person-button.active {
+  background: var(--accent-gold) !important;
+  color: var(--text-dark) !important;
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 20px rgba(255,213,79,0.7);
+  transform: scale(1.05);
+}
+
+/* Product Section */
+.product-buttons-container {
+  max-width: 1000px;
+  margin: 0 auto var(--spacing-xl);
+  padding: 0 var(--spacing-sm);
+}
+
+.centered-heading {
+  background: var(--bg-card);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 15px rgba(255,213,79,0.4);
+  max-width: 200px;
+  margin: var(--spacing-xl) auto var(--spacing-lg);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent-gold);
+}
+
+.product-buttons-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  justify-content: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+/* Product Buttons - KOMPLETT KORRIGIERT */
+.product-button {
+  width: 170px;
+  padding: var(--spacing-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  color: white;
+  text-align: center;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.essen-button {
+  background: linear-gradient(135deg, #B73232, #C73C3C);
+}
+
+.getraenke-button {
+  background: linear-gradient(135deg, #275F9A, #3266B3);
+}
+
+/* Hover - abheben */
+.product-button:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* Klick/Hover-Effekte - KURZ gelb, dann sofort zurück */
+.product-button:active,
+.product-button.active,
+.product-button.flash {
+  background: var(--accent-gold) !important;
+  color: var(--text-dark) !important;
+  box-shadow: 0 0 20px rgba(255,213,79,0.6) !important;
+  transform: scale(1.05) !important;
+  transition: all 0.15s ease !important;
+  animation: none !important;
+}
+
+
+/* Order Table */
+#orderTable {
+  width: 100%;
+  max-width: 1000px;
+  margin: var(--spacing-xl) auto;
+  border-collapse: collapse;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  overflow: hidden;
+}
+
+#orderTable th,
+#orderTable td {
+  border: 1px solid #4B5563;
+  padding: var(--spacing-sm);
+  text-align: center;
+  font-size: 14px;
+}
+
+#orderTable th {
+  background: #374151;
+  font-weight: 700;
+  color: var(--text-light);
+}
+
+#orderTable td {
+  background: var(--bg-card);
+}
+
+#orderTable th:nth-child(2),
+#orderTable td:nth-child(2) {
+  width: 70px;
+  max-width: 70px;
+  white-space: nowrap;
+}
+
+/* Quantity Controls */
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.quantity-controls button {
+  background: #55595F;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #DDD;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  min-width: 32px;
+  height: 32px;
+}
+
+.quantity-controls button:hover {
+  background: var(--accent-gold);
+  color: var(--text-dark);
+}
+
+/* Total Sum */
+.total-sum {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  margin: var(--spacing-xl) 0;
+  color: var(--accent-gold);
+  text-shadow: 0 2px 8px rgba(255,213,79,0.5);
+}
+
+/* Button Container */
+.button-container {
+  text-align: center;
+  margin: var(--spacing-xl) 0;
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.button-container button {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--danger-red);
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 140px;
+}
+
+.button-container button:hover {
+  background: #C0392B;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(231,76,60,0.4);
+}
+
+/* Status Chips */
+.status-cell {
+  white-space: nowrap;
+}
+
+.status-chip {
+  display: inline-block;
+  min-width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin: 0 4px;
+  vertical-align: middle;
+  border: 2px solid rgba(255,213,79,0.6);
+  transition: all 0.3s ease;
+}
+
+.status-chip.offen {
+  background: var(--accent-gold);
+  box-shadow: 0 0 8px rgba(255,213,79,0.9);
+  animation: pulse-gold 2s infinite;
+}
+
+.status-chip.ausgegeben {
+  background: var(--success-green);
+  box-shadow: 0 0 8px rgba(117,164,102,0.8);
+}
+
+.status-chip.bump {
+  transform: scale(1.4);
+}
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 8px rgba(255,213,79,0.9); }
+  50% { box-shadow: 0 0 16px rgba(255,213,79,1); }
+}
+
+/* Payment Dialog */
+.payment-dialog {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.3s ease;
+}
+
+.payment-dialog .button-group {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center !important;
+  gap: 12px;
+  margin: 15px auto;
+  max-width: 950px;
+  padding: 0 15px;
+}
+
+/* Zahlungsmodul - aktive Buttons auch im Zahlungsfenster */
+.payment-dialog .row-button.active,
+.payment-dialog .table-button.active,
+.payment-dialog .person-button.active {
+background: var(–accent-gold) !important;
+color: var(–text-dark) !important;
+border-color: var(–accent-orange) !important;
+box-shadow: 0 0 20px rgba(255,213,79,0.7);
+transform: scale(1.05);
+}
+
+.payment-card {
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  padding: var(--spacing-xl);
+  max-width: 550px;
+  width: calc(100% - 40px);
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.payment-card h3 {
+  color: var(--danger-red);
+  font-weight: 700;
+  margin: 0 0 var(--spacing-lg) 0;
+  font-size: 22px;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(145,27,18,0.3);
+}
+
+.payment-info {
+  font-weight: 700;
+  margin: var(--spacing-md) 0;
+  color: var(--danger-red) !important;
+  font-size: 18px;
+  text-align: center !important;
+}
+
+/* Order-Preview bleibt Schwarz & Zentriert */
+.payment-dialog .order-preview,
+.payment-dialog .order-preview * {
+  color: var(--text-dark) !important;
+  text-align: center !important;
+}
+
+.payment-dialog .order-preview h4 {
+  font-weight: 700;
+  margin: 15px 0 10px 0;
+}
+
+/* RÜCKGELD - GRÜN & ZENTRIERT */
+.payment-dialog h4:has(#changeAmount),
+.payment-dialog h4#changeAmount {
+  color: var(--success-green) !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+  margin: 20px 0 15px 0 !important;
+}
+
+.payment-dialog #changeAmount {
+  font-size: 20px;
+  color: var(--success-green) !important;
+  
+  font-weight: 800 !important;
+}
+
+.payment-dialog #paymentAmount::placeholder {
+  text-align: center;
+  font-size: 24px;
+  color: #666;
+}
+
+
+/* PaymentAmount - GRÖßER & ZENTRIERT */
+/* Payment Amount Wrapper */
+.payment-amount-wrapper {
+  color: dodgerblue;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  margin: 15px 0 !important;
+}
+
+.payment-dialog #paymentAmount {
+  color: dodgerblue;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  width: 100px !important;
+  text-align: center !important;
+  border: 2px solid var(--accent-gold) !important;
+  border-radius: var(--radius-sm) !important;
+  background: white !important;
+  
+}
+
+
+
+/* Calculator Buttons */
+.calc-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 70px);
+  gap: var(--spacing-sm);
+  justify-content: center;
+  margin: var(--spacing-lg) 0;
+}
+
+.calc-buttons button {
+  font-size: 22px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-md);
+  background: #E5E7EB;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 700;
+}
+
+.calc-buttons button:hover {
+  background: var(--accent-gold);
+  color: var(--text-dark);
+  transform: translateY(-1px);
+}
+
+/* Payment Buttons */
+.ok-button, .close-button {
+  padding: var(--spacing-md) var(--spacing-xl);
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0 var(--spacing-sm);
+  min-width: 140px;
+  transition: all 0.3s ease;
+}
+
+.ok-button {
+  background: var(--danger-red);
+  color: white;
+}
+
+.ok-button:hover:not(:disabled) {
+  background: #C0392B;
+  transform: translateY(-2px);
+}
+
+.ok-button:disabled {
+  background: #888;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.close-button {
+  background: #6B7280;
+  color: white;
+}
+
+.close-button:hover {
+  background: #4B5563;
+}
+
+/* --- Zahlung: Buttons mittig zentrieren --- */
+.payment-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+  flex-wrap: wrap;
+}
+
+/* Optional: Bei sehr kleinen Bildschirmen Buttons untereinander anzeigen */
+@media (max-width: 480px) {
+  .payment-buttons {
+    flex-direction: column;
+  }
+
+  .payment-buttons button {
+    width: 200px;
+  }
+}
+
+
+
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(30px) scale(0.95); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  :root {
+    --spacing-lg: 16px;
+    --spacing-xl: 20px;
+  }
+  
+  .header h1 { font-size: 20px; }
+  
+  
+  
+  .row-button, .table-button, .person-button {
+    padding: 10px 16px;
+    min-width: 95px;
+    height: 46px;
+    line-height: 46px;
+    font-size: 14px;
+  }
+  
+  .product-button {
+    width: 150px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  
+  .nav-row, .nav-table {
+    gap: 8px;
+  }
+  
+  .calc-buttons {
+    grid-template-columns: repeat(3, 60px);
+    gap: 6px;
+  }
+}
+
+
+  /* Navigation Buttons - UNTERSCHIEDLICHE GRUNDFARBEN */
+.row-button {
+background: linear-gradient(135deg, #3b82f6, #3b82f6) !important;
+border-color: #1e40af;
+}
+
+.table-button {
+  background: linear-gradient(135deg, #38A169, #2F855A) !important;  /* GRÜN */
+  border-color: #48BB78;
+}
+
+.person-button {
+  background: linear-gradient(135deg, #ED8936, #DD6B20) !important;  /* ORANGE */
+  border-color: #F6AD55;
+}
+
+/* BEI HOVER - etwas dunkler */
+.row-button:hover, .table-button:hover, .person-button:hover {
+  filter: brightness(0.9);
+}
+
+/* BEI AKTIV - GELB (wie gewünscht) */
+.row-button.active, .table-button.active, .person-button.active {
+  background: var(--accent-gold) !important;
+  color: var(--text-dark) !important;
+  border-color: var(--accent-orange) !important;
+}
+
+/* Payment Dialog Buttons - gleiche Farben */
+.payment-dialog .row-button {
+  background: linear-gradient(135deg, #3b82f6, #3b82f6) !important;
+border-color: #1e40af;
+}
+.payment-dialog .table-button {
+  background: linear-gradient(135deg, #38A169, #2F855A) !important;  /* GRÜN */
+  border-color: #48BB78;
+}
+.payment-dialog .person-button {
+   background: linear-gradient(135deg, #ED8936, #DD6B20) !important;  /* ORANGE */
+  border-color: #F6AD55;
+}
+
+
+/* BEI AKTIV - GELB (wie gewünscht) */
+.payment-dialog .row-button.active, .table-button.active, .person-button.active {
+  background: var(--accent-gold) !important;
+  color: var(--text-dark) !important;
+  border-color: var(--accent-orange) !important;
+}
+
+@media (max-width: 480px) {
+  .product-buttons-row {
+    gap: 8px;
+  }
+  
+  .button-container {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .button-container button {
+    width: 200px;
+    margin: 4px 0;
+  }
+}
+/* 🟢🔴 Reconnect Button + Connection Dot - EINHEITLICH */
+#bedienungContainer button {
+    margin-left: 4px !important;
+    border: none !important;
+    padding: 6px 14px !important;
+    font-size: 14px !important;
+    height: 28px !important;
+    border-radius: 14px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+}
+
+/* 🔴 OFFLINE */
+#reconnectBtn.offline {
+    background: #E74C3C !important;
+    color: white !important;
+    box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+}
+
+/* 🟢 ONLINE */
+#reconnectBtn.online {
+    background: #75A466 !important;
+    color: white !important;
+    box-shadow: 0 2px 8px rgba(117, 164, 102, 0.4);
+}
+
+#connectionDot {
+    transition: background 0.3s ease;
+    display: inline-block;
+    width: 12px !important;
+    height: 12px !important;
+    border-radius: 50% !important;
+    margin-left: 8px !important;
+}
+
+/* Rest unverändert */
+.row-button:focus, .table-button:focus, .person-button:focus, .product-button:focus, button:focus {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 2px;
+}
+
+.button-disabled {
+    background: #55595F !important;
+    color: #888C95 !important;
+    cursor: not-allowed !important;
+    opacity: 0.6;
+}
+

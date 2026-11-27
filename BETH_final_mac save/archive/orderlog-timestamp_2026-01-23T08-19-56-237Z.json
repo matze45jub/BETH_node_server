@@ -1,0 +1,19 @@
+[
+  {
+    "id": "090434431_iPhone zwölf_R1_T1_P1_Bratwurst__gezwickt_3_50_",
+    "bedienung": "iPhone zwölf",
+    "row": "1",
+    "table": 1,
+    "person": 1,
+    "order": {
+      "Bratwurst, gezwickt 3.50€": {
+        "name": "Bratwurst, gezwickt 3.50€",
+        "price": 3.5,
+        "quantity": 1,
+        "category": "essen"
+      }
+    },
+    "status": "offen",
+    "timestamp": 1769155474437
+  }
+]

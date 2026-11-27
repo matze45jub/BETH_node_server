@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="de">
+
+  <head>
+  <!-- WebApp Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- iOS Vollbild aktivieren -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Bedienung">
+
+  <!-- iOS App Icon -->
+  <link rel="apple-touch-icon" href="app-icon.png">
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bedienung – JBO Kürnach</title>
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css" />
+  
+  <!-- EIGENE CSS (HIER HINZUFÜGEN!) -->
+  <link rel="stylesheet" href="/bedienung.css">
+    
+    
+   <!-- 🥳 LOADING SCREEN -->
+<style>
+#loadingScreen {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+  background: linear-gradient(135deg, #12171F, #2D3A58);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  z-index: 9999; color: #FFD54F; font-family: -apple-system, sans-serif;
+  opacity: 1; transition: opacity 0.3s ease;
+}
+#loadingScreen h1 {
+  font-size: 28px; font-weight: 700; margin-bottom: 20px; 
+  text-shadow: 0 2px 8px rgba(255,213,79,0.5);
+}
+#loadingScreen p {
+  font-size: 18px; margin-bottom: 40px; opacity: 0.9;
+}
+.spinner {
+  width: 60px; height: 60px; border: 4px solid rgba(255,213,79,0.3); 
+  border-top: 4px solid #FFD54F; border-radius: 50%; 
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+
+}
+/* 🥳 LUXUS-EFFEKTE */
+#loadingScreen.fade-out {
+  opacity: 0 !important;
+  transition: opacity 0.5s ease !important;  
+  
+  }
+</style> 
+    
+</head>
+  
+<body>
+  
+ <div id="loadingScreen">
+  <h1>🎉 JBO Kürnach</h1>
+ <p id="personalGreeting">Vielen Dank für deine Mithilfe ❤️</p>
+  <div class="spinner"></div>
+</div>
+ 
+
+
+  
+ <div id="actionButtons">
+    <button id="deleteOwnOrdersBtn" class="action-btn delete-own-btn">
+        🗑️ Eigene Bestellungen löschen
+    </button>
+
+    <button id="logoutKeepBtn" class="action-btn logout-btn">
+        🚪 Abmelden (Bestellungen bleiben)
+    </button>
+   
+ 
+   
+</div>
+ 
+<div id="bedienungContainer" style="display: flex; align-items: center; gap: 10px;">
+  <div id="bedienungNameDisplay">Bedienung: </div>
+  <span id="connectionDot" style="width: 12px; height: 12px; border-radius: 50%; margin-left: 8px;"></span>
+  <button id="reconnectBtn" class="action-btn" style="display:none; padding: 4px 12px; font-size: 14px; height: 24px;">
+    🔄
+  </button>
+</div>
+
+
+
+
+<!-- ✅ NEU (LEER lassen): -->
+<div class="row-buttons"></div>
+<div class="table-selection"></div>
+
+
+  <div class="person-container" id="personSelection"></div>
+
+  <div id="productButtons" class="product-buttons-container">
+    <h3 class="centered-heading">Essen</h3>
+    <div class="product-buttons-row" id="essenButtons"></div>
+    <h3 class="centered-heading">Getränke</h3>
+    <div class="product-buttons-row" id="getraenkeButtons"></div>
+  </div>
+
+  <table id="orderTable">
+    <thead>
+      <tr>
+        <th>Produkt</th>
+        <th>Menge</th>
+        <th>E.-preis (€)</th>
+        <th>G.-preis (€)</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3 class="total-sum">Gesamtsumme: <span id="totalSum">0.00</span> €</h3>
+  
+  
+  <div id="paymentDetailsContainer"></div>
+
+
+  <div class="button-container">
+    <button id="sendOrderButton">Jetzt bestellen</button>
+    <button id="paymentButton">Zahlung</button>
+    <button onclick="resetOrder()">Neuer Kunde</button>
+  </div>
+
+  <!-- Zahlungsdialog -->
+  <div class="payment-dialog" id="paymentDialog">
+    <div class="payment-card">
+      <h3>Zahlung</h3>
+      <div class="button-group row-buttons"></div>
+      <div class="button-group table-buttons"></div>
+      <div class="button-group" id="paymentPersonSelection"></div>
+
+      <div class="order-preview"></div>
+
+      
+   <div class="payment-amount-wrapper">
+  erhalten: <input type="text" id="paymentAmount" readonly value=""> €  
+</div>
+      
+      
+      <p class="payment-info">Zu zahlen: <span id="paymentAmountToPay">0.00</span> €</p>
+   
+      <div class="calc-buttons">
+        <button onclick="addNumber(7)">7</button>
+        <button onclick="addNumber(8)">8</button>
+        <button onclick="addNumber(9)">9</button>
+        <button onclick="addNumber(4)">4</button>
+        <button onclick="addNumber(5)">5</button>
+        <button onclick="addNumber(6)">6</button>
+        <button onclick="addNumber(1)">1</button>
+        <button onclick="addNumber(2)">2</button>
+        <button onclick="addNumber(3)">3</button>
+        <button onclick="addNumber(0)">0</button>
+        <button onclick="addComma()">,</button>
+        <button onclick="clearPayment()">C</button>
+      </div>
+
+      <h4>Rückgeld: <span id="changeAmount">0.00</span> €</h4>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="ok-button" onclick="completePayment()">Es wird gezahlt</button>
+        <button class="close-button" onclick="togglePaymentDialog()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="config.js"></script>
+  
+  
+<div id="reconnectArea" style="
+  position: fixed; top: 10px; right: 10px; z-index: 9999; 
+  background: rgba(0,0,0,0.8); padding: 8px; 
+  border-radius: 25px; backdrop-filter: blur(10px);
+">
+ 
+</div>
+  
+  <script>
+
+  // ZENTRALE KONFIG
+let CONFIG = window.BEDIENUNG_CONFIG;
+
+const socket = io(window.location.origin, {
+  transports: ['websocket'],
+  upgrade: false,
+  timeout: 2000,  // Kürzer für schnelleren Failover
+  forceNew: true,
+  reconnection: true,
+  reconnectionAttempts: 5,
+  reconnectionDelay: 500,  // 0.5s Wartezeit
+  reconnectionDelayMax: 1000,
+  pingInterval: 10000,     // Server pingt alle 10s
+  pingTimeout: 5000
+});
+
+
+
+// All event listener for debugging:
+socket.onAny((event, ...args) => {
+  console.log(`Socket Event empfangen: ${event}`, ...args);
+});
+
+
+    // Zustand & Daten
+    let bedienungName = localStorage.getItem("bedienungName");
+if (!bedienungName) {
+  bedienungName = prompt("Bitte gebe deinen Bedienungsnamen ein:");
+  while (!bedienungName || bedienungName.trim() === "") {
+    bedienungName = prompt("Bitte gültigen Bedienungsnamen eingeben:");
+  }
+  bedienungName = bedienungName.trim();
+  localStorage.setItem("bedienungName", bedienungName);
+}
+ // 🔥 NAME ANZEIGEN
+const nameDisplay = document.getElementById('bedienungNameDisplay');
+if (nameDisplay && bedienungName) {
+  nameDisplay.textContent = `Bedienung: ${bedienungName}`;
+}
+
+    let currentRow = "1";
+    let currentTable = 1;
+    let currentPerson = 1;
+
+let tables = {};
+for (let r = 1; r <= CONFIG.rows; r++) {
+  tables[String(r)] = {
+    persons: Array.from({ length: CONFIG.tables }, () =>
+      Array.from({ length: CONFIG.persons }, () => ({}))
+    )
+  };
+}
+
+   let sentOrders = {
+  "1": {}, "2": {}, "3": {}, "4": {}, "5": {}, "6": {}, "7": {}, "8": {}
+};
+
+
+    let allOrders = {};
+    let orderLogChips = [];
+    const chipsByKey = {};
+    
+    
+
+socket.on("initialOrderLog", (log) => {
+    orderLogChips = (log || []).filter(entry => entry.status !== "bezahlt");
+
+    // Alle lokalen Tabellen zurücksetzen (wichtig!)
+    Object.keys(tables).forEach(row => {
+        tables[row].persons.forEach((tablePersons, ti) => {
+            tables[row].persons[ti] = [{}, {}, {}, {}, {}, {}]; 
+        });
+    });
+
+    // orderLogChips neu in tables schreiben
+    orderLogChips.forEach(entry => {
+        const { row, table, person, order } = entry;
+        const pObj = tables[row].persons[table - 1][person - 1];
+        Object.values(order).forEach(item => {
+            pObj[item.name] = {
+                name: item.name,
+                price: item.price,
+                quantity: item.quantity
+            };
+        });
+    });
+
+    rebuildChipsForAllSelections();
+    renderOrder();
+    updateTotalSum();
+});
+    
+    // Verbindung & Initialisierung
+socket.on("connect", () => {
+  console.log("✅ Online - Bestellungen laden...");
+  updateConnectionStatus(true);  // ← 🔥 HINZUFÜGEN
+  
+  socket.emit("registerBedienung", bedienungName);
+  socket.emit("requestInitialData");
+});
+
+socket.on("config", (config) => {
+  console.log("✅ Server-Config:", config);
+  CONFIG = config;
+  renderRowButtons();
+  renderTableButtons();
+  renderPersonButtons();
+  startNewSession();
+});
+
+
+    socket.on("customerPaidBroadcast", ({ row, table, person }) => {
+
+  // Warenkorb löschen
+  if (tables[row]?.persons?.[table - 1]?.[person - 1]) {
+    tables[row].persons[table - 1][person - 1] = {};
+  }
+
+  // Gesendete Bestellungen löschen
+  if (sentOrders[row]?.[table]?.[person]) {
+    delete sentOrders[row][table][person];
+  }
+
+  saveOrdersToLocalStorage();
+  renderOrder();
+  updateTotalSum();
+});
+
+socket.on('disconnect', () => {
+  console.warn('Verbindung verloren');
+  updateConnectionStatus(false);
+  document.getElementById('reconnectBtn').style.display = 'inline-block';  // Immer zeigen
+});
+
+
+ socket.on("initialOrderLog", (log) => {
+  orderLogChips = log || [];
+  rebuildChipsForAllSelections();
+  renderOrder();
+});
+  
+    socket.on("updateOrderStatus", ({ id, status }) => {
+  // Bestellung mit passender ID suchen
+  const order = orderLogChips.find(o => o.id === id);
+  if (!order) return;  // Bestellung ggf. noch nicht geladen
+
+  // Status aktualisieren
+  order.status = status;
+
+  // Alle Chips mit der ID aus chipsByKey entfernen
+  Object.keys(chipsByKey).forEach(key => {
+    chipsByKey[key] = chipsByKey[key].filter(chip => chip.id !== id);
+  });
+
+  // Neue Chips mit aktuellem Status hinzufügen
+  addChipsFromEntry(order);
+
+  // UI neu rendern (damit neue Chips sichtbar werden)
+  renderOrder();
+});
+
+
+
+
+    // Status Update von Theke
+socket.on("bestellungStatusUpdate", (data) => {
+  console.log("bestellungStatusUpdate empfangen:", data);
+  if (!data || !data.id) return;
+
+  // Fehlende Felder aus lokalem Cache ergänzen
+  let { row, table, person, order } = data;
+  if (!row || !table || !person || !order) {
+    const match = orderLogChips.find(x => x.id === data.id);
+    if (match) {
+      row = match.row;
+      table = match.table;
+      person = match.person;
+      order = match.order;
+    } else {
+      return;
+    }
+  }
+
+  const logIdx = orderLogChips.findIndex(x => x.id === data.id);
+
+  if (data.status === "bezahlt") {
+    // Bestellung bei Status "bezahlt" entfernen
+    if (logIdx !== -1) {
+      orderLogChips.splice(logIdx, 1);
+
+      // Bestellung auch aus lokalem Warenkorb entfernen
+      if (tables[row] &&
+          tables[row].persons &&
+          tables[row].persons[table - 1] &&
+          tables[row].persons[table - 1][person - 1]) {
+        tables[row].persons[table - 1][person - 1] = {};
+      }
+
+      console.log(`Bestellung ${data.id} entfernt und tables bereinigt.`);
+    }
+
+    // UI komplett neu zeichnen
+    rebuildChipsForAllSelections();
+    renderOrder();
+
+    // Gesamtsumme zurücksetzen, falls Bestellung geleert wurde
+    const personOrder = tables[row]?.persons?.[table - 1]?.[person - 1];
+    if (!personOrder || Object.keys(personOrder).length === 0) {
+      document.getElementById("totalSum").textContent = "0.00";
+    }
+    return; // Weiterverarbeitung stoppen
+  }
+
+  // Status aktualisieren oder neu hinzufügen
+  if (logIdx >= 0) {
+    orderLogChips[logIdx].status = data.status || "ausgegeben";
+  } else {
+    orderLogChips.push({
+      id: data.id,
+      row, table, person, order,
+      status: data.status || "ausgegeben"
+    });
+  }
+
+  // Status-Chips aktualisieren
+  Object.values(order).forEach(item => {
+    const key = `${row}-${table}-${person}-${item.name}`;
+    const arr = chipsByKey[key] || [];
+    let remaining = item.quantity || 1;
+    for (const chip of arr) {
+      if (remaining <= 0) break;
+      if (chip.id === data.id && chip.status !== "ausgegeben") {
+        chip.status = "ausgegeben";
+        remaining--;
+      }
+    }
+    chipsByKey[key] = arr;
+  });
+
+  // UI neu rendern
+  rebuildChipsForAllSelections();
+  renderOrder();
+
+  // Animation bei aktueller Bestellung
+  const isCurrent = (String(row) === String(currentRow)) &&
+                    (Number(table) === Number(currentTable)) &&
+                    (Number(person) === Number(currentPerson));
+  if (isCurrent) {
+    const nodes = document.querySelectorAll(`.status-chip[data-id='${data.id}']`);
+    nodes.forEach(n => {
+      n.classList.remove('offen');
+      n.classList.add('ausgegeben', 'bump');
+      setTimeout(() => n.classList.remove('bump'), 400);
+    });
+  }
+
+  console.log("Aktuelle Bestellungen:", orderLogChips.map(o => o.id));
+});
+
+
+
+
+
+  socket.on("orderConfirmed", (orderEntry) => {
+  console.log("Eigene Bestellung bestätigt:", orderEntry);
+
+  const { row, table, person, order } = orderEntry;
+
+  if (!sentOrders[row]) sentOrders[row] = {};
+  if (!sentOrders[row][table]) sentOrders[row][table] = {};
+  if (!sentOrders[row][table][person]) sentOrders[row][table][person] = {};
+
+Object.values(order).forEach(item => {
+  const prevSentQty = sentOrders[row][table][person][item.name] || 0;
+  sentOrders[row][table][person][item.name] = Math.max(prevSentQty, item.quantity);
+
+  const localQty = (localPersonOrder[item.name]?.quantity) || 0;
+  if (item.quantity > localQty) {
+    localPersonOrder[item.name] = { name: item.name, price: item.price, quantity: item.quantity };
+  }
+});
+
+
+  rebuildChipsForAllSelections();
+  renderOrder();
+  updateTotalSum && updateTotalSum();
+
+  // Optional visuelles Highlight wie gehabt
+  requestAnimationFrame(() => {
+    const orderElement = document.querySelector(`[data-order-id='${orderEntry.id}']`);
+    if (orderElement) {
+      orderElement.classList.add("highlight-yellow-chip");
+    } else {
+      console.warn("Bestellungselement nicht gefunden für Bestellung:", orderEntry);
+    }
+  });
+
+  
+
+  
+  requestAnimationFrame(() => {
+    const orderElement = document.querySelector(`[data-order-id='${orderEntry.id}']`);
+    if (orderElement) {
+      orderElement.classList.add("highlight-yellow-chip");
+      let chip = orderElement.querySelector(".yellow-chip");
+      if (!chip) {
+        chip = document.createElement("span");
+        
+        /*orderElement.appendChild(chip); */
+      }
+    } else {
+      console.warn("Bestellungselement nicht gefunden für Bestellung:", orderEntry);
+    }
+  });
+});   
+
+socket.on("customerOrdersCleared", (data) => {
+  const { row, table, persons } = data;
+
+  console.log(`Event customerOrdersCleared: Reihe ${row}, Tisch ${table}, Personen ${persons}`);
+
+  // Lösche die Bestellungen in der lokalen Tabellenstruktur
+  persons.forEach(p => {
+    if (tables[row] && tables[row].persons && tables[row].persons[table - 1]) {
+      tables[row].persons[table - 1][p - 1] = {};
+    }
+  });
+
+  // Entferne aus orderLog die betroffenen Bestellungen
+  orderLog = orderLog.filter(order => !(
+    order.row === row &&
+    order.table === table &&
+    persons.includes(order.person)
+  ));
+
+
+
+
+
+  // Wenn aktuell ausgewählte Person betroffen ist, totalSum zurücksetzen
+  if (row === currentRow && table === currentTable) {
+    if (persons.includes(currentPerson)) {
+      document.getElementById("totalSum").textContent = "0.00";
+    }
+  }
+
+  // Die UI neu rendern
+  renderOrder();
+
+  // Falls Payment-Dialog offen ist, auch dort die Anzeige aktualisieren
+  if (document.getElementById("paymentDialog").style.display === "flex") {
+    updatePaymentPersonSelection();
+    updatePaymentTotal();
+    updateOrderPreview();
+  }
+});
+    
+    
+    
+socket.on("orderPaid", (paidOrder) => {
+  const idx = orderLogChips.findIndex(o => o.id === paidOrder.id);
+  if (idx >= 0) {
+    orderLogChips[idx].status = "bezahlt";
+    // Optional: Bestellung nicht entfernen, sondern Status anzeigen
+    rebuildChipsForAllSelections();
+    renderOrder();
+  }
+});
+    
+ socket.on('resetAllOrders', () => {
+    console.log('🧹 RAM Reset empfangen - alles zurücksetzen!');
+    
+    // 1. LocalStorage komplett löschen
+    localStorage.clear();
+    
+    // 2. ALLE Variablen zurücksetzen (sicher!)
+    if (typeof tables !== 'undefined') tables = {};
+    if (typeof sentOrders !== 'undefined') sentOrders = {};
+    if (typeof orderLogChips !== 'undefined') orderLogChips = [];
+    if (typeof chipsByKey !== 'undefined') chipsByKey = {};
+    
+    // 3. UI zurücksetzen (mit Fehlerprüfung)
+    try {
+        const totalSum = document.getElementById('totalSum');
+        if (totalSum) totalSum.textContent = '0.00';
+        
+        const tbody = document.querySelector('#orderTable tbody');
+        if (tbody) tbody.innerHTML = '';
+        
+        // 4. Neuer Kunde (resetOrder aufrufen)
+        if (typeof resetOrder === 'function') resetOrder();
+        
+        alert('🧹 RAM geleert! Bereit für neue Bestellungen.');
+    } catch (e) {
+        console.error('Reset-Fehler:', e);
+        alert('RAM Reset OK!');
+    }
+});
+   
+
+
+
+    // Hilfsfunktionen
+    function keyFor(row, table, person, name) {
+      return `${row}-${table}-${person}-${name}`;
+    }
+
+  
+   function rebuildChipsForAllSelections() {
+  Object.keys(chipsByKey).forEach(k => delete chipsByKey[k]);
+  orderLogChips.forEach(entry => addChipsFromEntry(entry));
+}
+ 
+    
+    
+    
+    
+    
+    function rebuildChipsForCurrentSelection() {
+      const prefix = `${currentRow}-${currentTable}-${currentPerson}-`;
+      for (const k of Object.keys(chipsByKey)) {
+        if (k.startsWith(prefix)) delete chipsByKey[k];
+      }
+      orderLogChips.forEach(entry => {
+        if (String(entry.row) === String(currentRow) &&
+            Number(entry.table) === Number(currentTable) &&
+            Number(entry.person) === Number(currentPerson)) {
+          addChipsFromEntry(entry);
+        }
+      });
+    }
+
+   function createOrderID(bedienung, row, table, person) {
+  const now = new Date();
+  let timePart = now.getHours().toString().padStart(2, '0') +
+                 now.getMinutes().toString().padStart(2, '0') +
+                 now.getSeconds().toString().padStart(2, '0') +
+                 now.getMilliseconds().toString().padStart(3, '0');
+  return `${timePart}_${bedienung}_R${row}_T${table}_P${person}`;
+}
+ 
+    function getCombinedProductsForPerson(personOrderList) {
+  const combined = {};
+  personOrderList.forEach(order => {
+    Object.entries(order.order).forEach(([productName, productData]) => {
+      if (combined[productName]) {
+        combined[productName].quantity += productData.quantity;
+      } else {
+        combined[productName] = { ...productData };
+      }
+    });
+  });
+  return combined;
+}
+
+    
+    function addChipsFromEntry(entry) {
+      const served = entry.status === "ausgegeben";
+      Object.values(entry.order || {}).forEach(item => {
+        const key = keyFor(entry.row, entry.table, entry.person, item.name);
+        if (!chipsByKey[key]) chipsByKey[key] = [];
+        for (let i=0; i < Number(item.quantity || 0); i++) {
+          chipsByKey[key].push({ id: entry.id, status: served ? "ausgegeben" : "offen" });
+        }
+      });
+    }
+
+    function renderChipsCell(name) {
+      const key = keyFor(currentRow, currentTable, currentPerson, name);
+      const arr = chipsByKey[key] || [];
+      if (!arr.length) return "";
+      return '<td class="status-cell">' + arr.map(c => `<span class="status-chip ${c.status}" data-id="${c.id}"></span>`).join("") + "</td>";
+    }
+
+    
+    
+function getCombinedOrderQuantity(name) {
+  let total = 0;
+  orderLogChips.forEach(entry => {
+    if (entry.row == currentRow && entry.table == currentTable && entry.person == currentPerson) {
+      if (entry.order && entry.order[name]) {
+        total += entry.order[name].quantity;
+      }
+    }
+  });
+  return total;
+}
+
+function renderOrder() {
+  const tbody = document.querySelector("#orderTable tbody");
+  tbody.innerHTML = ""; // Tabelle komplett leeren
+
+  // Nutzt die aktuelle Auswahl aus tables und ergänzt Status aus orderLogChips
+  const personOrder = tables[currentRow]?.persons?.[currentTable - 1]?.[currentPerson - 1] || {};
+
+  Object.values(personOrder).forEach(p => {
+    const tr = document.createElement("tr");
+
+    // Suche nach orderId im orderLogChips (für Statuschips)
+    let orderId = null;
+    for (const entry of orderLogChips) {
+      if (entry.row == currentRow &&
+          entry.table == currentTable &&
+          entry.person == currentPerson &&
+          entry.order && entry.order[p.name]) {
+        orderId = entry.id;
+        break;
+      }
+    }
+    if (orderId) {
+      tr.setAttribute("data-order-id", orderId);
+    }
+
+    // Mengen kombinieren aus orderLogChips (Statusbestand) und local personOrder (aktive Änderungen)
+    const combinedQty = getCombinedOrderQuantity(p.name);
+    const localQty = personOrder[p.name]?.quantity || 0;
+    const displayQty = Math.max(combinedQty, localQty);
+if (displayQty <= 0) {
+  return; // Diese Zeile nicht zeichnen, wenn Menge 0 oder weniger
+}
+
+
+    // Basiszeile mit Produktdaten
+    const base = `
+      <td>${p.name}</td>
+      <td class="quantity-controls">
+        <button onclick="adjustQuantity('${p.name.replace(/'/g,"\\'")}', -1)">-</button>
+        ${displayQty}
+        <button onclick="adjustQuantity('${p.name.replace(/'/g,"\\'")}', 1)">+</button>
+      </td>
+      <td>${p.price.toFixed(2)}</td>
+      <td>${(p.price * displayQty).toFixed(2)}</td>
+    `;
+
+    // Statuszelle mit Statuschips rendern
+    tr.innerHTML = base + renderChipsCell(p.name);
+
+    tbody.appendChild(tr);
+  });
+
+  updateTotalSum();
+}
+
+function renderPaymentDetails() {
+  const container = document.getElementById("paymentDetailsContainer");
+  container.innerHTML = "";
+
+  selectedPersons.forEach(idx => {
+    const personOrder = tables[currentRow]?.persons?.[currentTable - 1]?.[idx] || {};
+    if (Object.keys(personOrder).length === 0) return;
+
+    const header = document.createElement("h3");
+    header.textContent = `Reihe ${currentRow}, Tisch ${currentTable}, Person ${idx + 1}`;
+    container.appendChild(header);
+
+    const ul = document.createElement("ul");
+    Object.values(personOrder).forEach(p => {
+      const qty = p.quantity || 0;
+      const subtotal = (p.price * qty).toFixed(2);
+      ul.innerHTML += `<li>${qty}x ${p.name} (${subtotal} €)</li>`;
+    });
+
+    container.appendChild(ul);
+  });
+
+  updatePaymentTotal();
+}
+
+
+
+function calculateTotal() {
+  const personOrder = tables[currentRow]?.persons?.[currentTable - 1]?.[currentPerson - 1] || {};
+  if (Object.keys(personOrder).length === 0) return 0;
+
+  let total = 0;
+  Object.keys(personOrder).forEach(name => {
+    const combinedQty = getCombinedOrderQuantity(name);
+    const localQty = personOrder[name]?.quantity || 0;
+    const displayQty = Math.max(combinedQty, localQty);
+
+    const price = personOrder[name]?.price || 0;
+    total += price * displayQty;
+  });
+
+  return total;
+}
+
+
+function updateTotalSum() {
+  const total = calculateTotal();
+  document.getElementById("totalSum").textContent = total.toFixed(2);
+}
+
+
+    // Bestellung an die Theke senden (nur Delta)
+ 
+function sendOrderToTheke() {
+  const personOrder = tables[currentRow]?.persons?.[currentTable - 1]?.[currentPerson - 1];
+  if (!personOrder || Object.keys(personOrder).length === 0) {
+    alert("Keine Bestellung vorhanden!");
+    return;
+  }
+
+  const prev = sentOrders[currentRow]?.[currentTable]?.[currentPerson] || {};
+  const baseId = createOrderID(bedienungName, currentRow, currentTable, currentPerson);
+  
+  let hasNew = false;
+
+  // ✅ JEDE PRODUKTART EINZELN!
+  Object.entries(personOrder).forEach(([name, item]) => {
+    const before = prev[name] || 0;
+    if (item.quantity > before) {
+      const newQty = item.quantity - before;
+      const product = products.find(p => p.name === item.name);
+      
+      // Einzelne Bestellung pro Produkt
+      const productId = `${baseId}_${name.replace(/[^a-zA-Z0-9]/g, '_')}`;
+      const orderData = {
+        id: productId,
+        bedienung: bedienungName,
+        row: currentRow,
+        table: currentTable,
+        person: currentPerson,
+        order: { [name]: { 
+          name: item.name, 
+          price: item.price, 
+          quantity: newQty, 
+          category: product ? product.category : "unbekannt" 
+        }},
+        timestamp: Date.now()
+      };
+      
+      socket.emit("sendOrder", orderData);
+      hasNew = true;
+      prev[name] = item.quantity;
+      
+      console.log(`✅ Gesendet: ${productId} (${newQty}x ${name})`);
+    }
+  });
+
+  if (!hasNew) {
+    alert("Keine neuen Produkte zum Senden.");
+    return;
+  }
+
+  // sentOrders aktualisieren
+  sentOrders[currentRow] = sentOrders[currentRow] || {};
+  sentOrders[currentRow][currentTable] = sentOrders[currentRow][currentTable] || {};
+  sentOrders[currentRow][currentTable][currentPerson] = prev;
+  
+  saveOrdersToLocalStorage();
+  syncSentOrdersWithTables();
+  renderOrder();
+  updateTotalSum();
+  alert("Alle Produkte einzeln an Theken gesendet!");
+}
+
+
+    // Mengen anpassen
+function adjustQuantity(name, delta) {
+  // Tabellenstruktur sicherstellen
+  if (!tables[currentRow]) tables[currentRow] = { persons: [ {}, {}, {}, {}, {}, {} ] };
+  if (!tables[currentRow].persons[currentTable - 1]) tables[currentRow].persons[currentTable - 1] = [ {}, {}, {}, {}, {}, {} ];
+  if (!tables[currentRow].persons[currentTable - 1][currentPerson - 1]) tables[currentRow].persons[currentTable - 1][currentPerson - 1] = {};
+
+  const personOrder = tables[currentRow].persons[currentTable - 1][currentPerson - 1];
+
+  if (!personOrder[name]) {
+    if (delta > 0) {
+      // Produkt anlegen, wenn es existiert im Produktkatalog
+      const product = products.find(p => p.name === name);
+      if (!product) return; // Produkt unbekannt, nichts machen
+      
+      // ✅ KATEGORIE HINZUFÜGEN!
+      personOrder[name] = { 
+        name: product.name, 
+        price: product.price, 
+        quantity: 0,
+        category: product.category  // ← DAS FEHLTE!
+      };
+    } else {
+      // Produkt nicht vorhanden und delta negativ -> nichts machen
+      return;
+    }
+  }
+
+  // Menge anpassen
+  personOrder[name].quantity += delta;
+
+  if (personOrder[name].quantity <= 0) {
+    delete personOrder[name];
+  }
+
+  // ✅ FEHLENDE AUFRUFE HINZUFÜGEN!
+  renderOrder();
+  saveOrdersToLocalStorage();
+  socket.emit("updateOrders", tables);
+}
+
+
+
+
+    // Produkt hinzufügen
+    function addProductToOrder(name) {
+      const product = products.find(p => p.name === name);
+      if (!product) return;
+
+      if (!tables[currentRow]) tables[currentRow] = { persons: [ {}, {}, {}, {}, {}, {} ] };
+      if (!tables[currentRow].persons[currentTable - 1]) tables[currentRow].persons[currentTable - 1] = {};
+      if (!tables[currentRow].persons[currentTable - 1][currentPerson - 1]) tables[currentRow].persons[currentTable - 1][currentPerson - 1] = {};
+
+      const personOrder = tables[currentRow].persons[currentTable - 1][currentPerson - 1];
+      if (!personOrder[name]) personOrder[name] = { name: product.name, price: product.price, quantity: 1 };
+else personOrder[name].quantity += 1;
+
+
+      renderOrder();
+      saveOrdersToLocalStorage();
+      socket.emit("updateOrders", tables);
+    }
+
+    // Produkte
+    const products = [
+      { name: "Bratwurst, gezwickt 3.50€", price: 3.5, category: "essen" },
+      { name: "Bratwurst mit Kraut 8.50€", price: 8.5, category: "essen" },
+      { name: "Camembert, gebacken 4.20€", price: 4.2, category: "essen" },
+      { name: "Obatzter 3.20€", price: 3.2, category: "essen" },
+      { name: "Pommes 2.50€", price: 2.5, category: "essen" },
+      { name: "Salat 4.00€", price: 4.0, category: "essen" },
+      { name: "Alkoholfreies Bier 3.60€", price: 3.6, category: "getraenke" },
+      { name: "Alkoholfreies Hefe 3.60€", price: 3.6, category: "getraenke" },
+      { name: "Apfelschorle 2.00€", price: 2.0, category: "getraenke" },
+      { name: "Bier 4.80€", price: 4.8, category: "getraenke" },
+      { name: "Cola 3.00€", price: 3.0, category: "getraenke" },
+      { name: "Fanta 3.00€", price: 3.0, category: "getraenke" },
+      { name: "Hefeweizen 3.80€", price: 3.8, category: "getraenke" },
+      { name: "Radler 3.60€", price: 3.6, category: "getraenke" },
+      { name: "Spezi 2.50€", price: 2.5, category: "getraenke" },
+      { name: "Wasser spritzig 2.00€", price: 2.0, category: "getraenke" },
+      { name: "Wasser still 2.00€", price: 2.0, category: "getraenke" }
+    ];
+
+    
+  document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('product-button')) {
+    // ALLE Klassen sofort entfernen
+    e.target.classList.remove('active', 'flash');
+    
+    // Kurzes Aufleuchten (optional)
+    e.target.classList.add('flash');
+    
+    // NACH 200ms komplett zurücksetzen
+    setTimeout(() => {
+      e.target.classList.remove('active', 'flash');
+    }, 200);
+  }
+});
+
+
+    
+    
+    // UI Init
+document.addEventListener("DOMContentLoaded", () => {
+
+  const paymentButton = document.getElementById("paymentButton");
+  if (paymentButton) paymentButton.addEventListener("click", togglePaymentDialog);
+
+  loadOrdersFromLocalStorage();
+  renderProductButtons();
+  
+  // ← DIESE 2 ZEILEN SIND DER FEHLENDE SCHLÜSSEL!:
+  renderRowButtons();    // ← Reihen rendern (2 statt 8)
+  renderTableButtons();  // ← Tische rendern (2 statt 8)
+  
+  renderPersonButtons();
+  selectRow(1);
+  selectTable(1);
+  socket.emit("requestInitialData");
+
+  // Event-Listener (bleibt gleich)
+  const deleteOwnBtn = document.getElementById("deleteOwnOrdersBtn");
+  if (deleteOwnBtn) {
+    deleteOwnBtn.addEventListener("click", () => {
+      const pin = prompt("Bitte PIN eingeben, um deine Bestellungen zu löschen:");
+      if (pin !== "1111") {
+        alert("PIN falsch – Vorgang abgebrochen.");
+        return;
+      }
+      if (!confirm("Wirklich ALLE eigenen Bestellungen löschen?")) return;
+      socket.emit("deleteAllOrdersByBedienung", { bedienung: bedienungName });
+      alert("Alle eigenen Bestellungen wurden gelöscht.");
+    });
+  }
+
+document.getElementById("logoutKeepBtn").addEventListener("click", () => {
+    if (!confirm("Wirklich abmelden? (Bestellungen bleiben erhalten)")) return;
+
+    socket.emit("logout", bedienungName, (res) => {
+        if (res && res.ok) {
+            localStorage.removeItem("bedienungName");
+            location.reload();
+        } else {
+            alert("Abmelden fehlgeschlagen.");
+        }
+    });
+});
+
+            
+socket.on("newOrder", (orderEntry) => {
+  console.log("Neue Bestellung erhalten:", orderEntry);
+
+  // Ignoriere Bestellungen mit Status "bezahlt"
+  if (orderEntry.status === "bezahlt") {
+    console.log(`Bestellung ${orderEntry.id} ist bezahlt, wird nicht hinzugefügt.`);
+    return;
+  }
+
+  // Prüfe, ob Bestellung mit ID schon existiert
+  const existingIndex = orderLogChips.findIndex(e => e.id === orderEntry.id);
+  if (existingIndex >= 0) {
+    // Bestellung aktualisieren (ersetzen)
+    orderLogChips[existingIndex] = orderEntry;
+  } else {
+    // Neue Bestellung hinzufügen
+    orderLogChips.push(orderEntry);
+  }
+
+  const { row, table, person, order } = orderEntry;
+
+  if (!tables[row]) tables[row] = { persons: [ {}, {}, {}, {}, {}, {} ] };
+  if (!tables[row].persons[table - 1]) tables[row].persons[table - 1] = {};
+  if (!tables[row].persons[table - 1][person - 1]) tables[row].persons[table - 1][person - 1] = {};
+
+  const personOrder = tables[row].persons[table - 1][person - 1];
+
+  // Überschreibe vorhandene Produkte (keine Addition), damit Sync stimmt
+  Object.values(order).forEach(item => {
+    personOrder[item.name] = { name: item.name, price: item.price, quantity: item.quantity };
+  });
+
+  // Synchronisiere sentOrders ebenfalls (Addieren bleibt hier sinnvoll)
+  if (!sentOrders[row]) sentOrders[row] = {};
+  if (!sentOrders[row][table]) sentOrders[row][table] = {};
+  if (!sentOrders[row][table][person]) sentOrders[row][table][person] = {};
+
+ 
+
+  rebuildChipsForAllSelections();
+  renderOrder();
+  updateTotalSum && updateTotalSum();
+});
+
+
+      document.getElementById("sendOrderButton").addEventListener("click", function (e) {
+        e.preventDefault();
+        this.disabled = true;
+        sendOrderToTheke();
+        setTimeout(() => (this.disabled = false), 1200);
+      });
+
+      showStartDialog();
+    });
+
+    // Bedienung Name
+    function promptForBedienungName() {
+      let name;
+      while (!name || name.trim() === "") {
+        name = prompt("Bitte gib deinen Namen ein:", "");
+        if (!name || name.trim() === "") alert("Bitte gültigen Namen eingeben.");
+      }
+      bedienungName = name.trim();
+      const el = document.getElementById("bedienungNameDisplay");
+      if (el) el.textContent = `Bedienung: ${bedienungName}`;
+    }
+
+    function renderProductButtons() {
+      const essen = document.getElementById("essenButtons");
+      const drinks = document.getElementById("getraenkeButtons");
+      essen.innerHTML = ""; drinks.innerHTML = "";
+      products.forEach(p => {
+        const b = document.createElement("button");
+        b.textContent = p.name;
+        b.className = `product-button ${p.category === "essen" ? "essen-button" : "getraenke-button"}`;
+        b.onclick = () => addProductToOrder(p.name);
+        (p.category === "essen" ? essen : drinks).appendChild(b);
+      });
+    }
+
+function renderRowButtons() {
+  const container = document.querySelector('.row-buttons');
+  container.innerHTML = '';
+  for (let i = 1; i <= CONFIG.rows; i++) {
+    const btn = document.createElement('button');
+    btn.className = `row-button ${i == currentRow ? 'active' : ''}`;
+    btn.dataset.row = i;  // ✅ OK
+    btn.textContent = `Reihe ${i}`;
+    btn.onclick = () => selectRow(i);
+    container.appendChild(btn);
+  }
+}
+
+function renderTableButtons() {
+  const container = document.querySelector('.table-selection');
+  container.innerHTML = '';
+  for (let i = 1; i <= CONFIG.tablesPerRow; i++) {  // ← FIX!
+    const btn = document.createElement('button');
+    btn.className = `table-button ${i == currentTable ? 'active' : ''}`;
+    btn.dataset.table = i;
+    btn.textContent = `Tisch ${i}`;
+    btn.onclick = () => selectTable(i);
+    container.appendChild(btn);
+  }
+}
+
+
+function renderPersonButtons() {
+  const wrap = document.getElementById("personSelection");
+  wrap.innerHTML = "";
+  for (let i = 1; i <= CONFIG.personsPerTable; i++) {  // ← Auch personsPerTable!
+    const btn = document.createElement("button");
+    btn.className = `person-button ${i === currentPerson ? "active" : ""}`;
+    btn.dataset.person = i;  // ← Optional: data-person
+    btn.textContent = `Person ${i}`;
+    btn.onclick = () => selectPerson(i);
+    wrap.appendChild(btn);
+  }
+}
+
+
+function selectRow(n) {
+  currentRow = String(n);
+  document.querySelectorAll(".row-button").forEach(b => b.classList.remove("active"));
+  document.querySelector(`[data-row="${n}"]`)?.classList.add("active");
+  renderTableButtons();
+  renderPersonButtons();
+  renderOrder();
+  updateTotalSum();
+}
+
+function selectTable(n) {
+  currentTable = n;
+  document.querySelectorAll(".table-button").forEach(b => b.classList.remove("active"));
+  document.querySelector(`[data-table="${n}"]`)?.classList.add("active");  // ← data-table!
+  renderPersonButtons();
+  renderOrder();
+  updateTotalSum();
+}
+
+function selectPerson(n) {
+  currentPerson = n;
+  document.querySelectorAll(".person-button").forEach(b => b.classList.remove("active"));
+  document.querySelector(`[data-person="${n}"]`)?.classList.add("active");  // ← data-person!
+  renderOrder();
+  updateTotalSum();
+}
+
+
+
+// Zahlung Dialog und Funktionalität
+function togglePaymentDialog() {
+  const dlg = document.getElementById("paymentDialog");
+  const open = dlg.style.display === "flex";
+
+  if (open) {
+    // Dialog schließen
+    dlg.style.display = "none";
+    selectedPersons = [];
+    document.getElementById("paymentAmount").value = "";
+    document.getElementById("changeAmount").textContent = "0.00";
+    document.getElementById("paymentAmountToPay").textContent = "0.00";
+    return;
+  }
+
+  // -------------------------------
+  // FIX: Bestellungen aus orderLogChips in tables laden,
+  // falls dort noch NICHTS steht (Problembehebung!)
+  // -------------------------------
+  syncTablesFromOrderLog(currentRow, currentTable, currentPerson);
+
+  // Dialog öffnen
+  dlg.style.display = "flex";
+
+  // Aktuelle Person automatisch auswählen
+  selectedPersons = [currentPerson - 1];
+
+  updatePaymentRowSelection();
+  updatePaymentTableSelection();
+  updatePaymentPersonSelection();
+  updatePaymentTotal();
+  updateOrderPreview();
+}
+
+function syncTablesFromOrderLog(row, table, person) {
+  // Basisstruktur sicherstellen
+  if (!tables[row]) tables[row] = { persons: [ {}, {}, {}, {}, {}, {} ] };
+  if (!tables[row].persons) tables[row].persons = [ {}, {}, {}, {}, {}, {} ];
+  if (!tables[row].persons[table - 1]) tables[row].persons[table - 1] = {};
+  if (!tables[row].persons[table - 1][person - 1])
+    tables[row].persons[table - 1][person - 1] = {};
+
+  const personOrder = tables[row].persons[table - 1][person - 1];
+
+  // Wenn bereits Produkte vorhanden sind → trotzdem NICHT return!
+  // ❗ Grund: Vielleicht waren nur neue Produkte drin
+  // → wir müssen IMMER komplett synchronisieren.
+
+  // Aktuelle Inhalte auf 0 setzen (sauberer Neuaufbau)
+  Object.keys(personOrder).forEach(key => delete personOrder[key]);
+
+  // Alle Bestellungen dieser Person zusammensuchen
+  const entries = orderLogChips.filter(e =>
+    e.row == row &&
+    e.table == table &&
+    e.person == person
+  );
+
+  // Jetzt aggregieren (aufsummieren)
+  entries.forEach(entry => {
+    Object.values(entry.order).forEach(item => {
+      if (!personOrder[item.name]) {
+        personOrder[item.name] = {
+          name: item.name,
+          price: item.price,
+          quantity: 0
+        };
+      }
+      personOrder[item.name].quantity += item.quantity;
+    });
+  });
+}
+
+    
+    
+
+function updatePaymentRowSelection() {
+  const cont = document.querySelector(".payment-dialog .row-buttons");
+  cont.innerHTML = "";
+
+  for (let i = 1; i <= CONFIG.rows; i++) {  // ← CONFIG.rows statt 8
+    const b = document.createElement("button");
+    b.className = `row-button ${String(currentRow) === String(i) ? "active" : ""}`;
+    b.textContent = `Reihe ${i}`;
+
+    b.onclick = () => {
+      currentRow = String(i);
+      currentTable = 1;
+      selectedPersons = [];
+
+      updatePaymentRowSelection();
+      updatePaymentTableSelection();
+      updatePaymentPersonSelection();
+      updatePaymentTotal();
+      updateOrderPreview();
+    };
+
+    cont.appendChild(b);
+  }
+}
+
+
+function updatePaymentTableSelection() {
+  const cont = document.querySelector(".payment-dialog .table-buttons");
+  cont.innerHTML = "";
+
+  for (let i = 1; i <= CONFIG.tablesPerRow; i++) {  // ← CONFIG.tablesPerRow statt 8
+    const b = document.createElement("button");
+    b.className = `table-button ${Number(currentTable) === i ? "active" : ""}`;
+    b.textContent = `Tisch ${i}`;
+
+    b.onclick = () => {
+      currentTable = i;
+      selectedPersons = [];
+
+      updatePaymentTableSelection();   // ✅ WICHTIG
+      updatePaymentPersonSelection();
+      updatePaymentTotal();
+      updateOrderPreview();
+    };
+
+    cont.appendChild(b);
+  }
+}
+
+
+    function updatePaymentPersonSelection() {
+      const cont = document.getElementById("paymentPersonSelection");
+      cont.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const order = tables[currentRow]?.persons?.[currentTable - 1]?.[i];
+        if (order && Object.keys(order).length > 0) {
+          const b = document.createElement("button");
+          b.className = `person-button ${selectedPersons.includes(i) ? "active" : ""}`;
+          b.textContent = `Person ${i + 1}`;
+          b.onclick = () => {
+            const idx = selectedPersons.indexOf(i);
+            if (idx === -1)
+              selectedPersons.push(i);
+            else
+              selectedPersons.splice(idx, 1);
+            updatePaymentPersonSelection();
+            updatePaymentTotal();
+            updateOrderPreview();
+          };
+          cont.appendChild(b);
+        }
+      }
+    }
+
+function updateOrderPreview() {
+  const box = document.querySelector("#paymentDialog .order-preview");
+  box.innerHTML = "";
+
+  selectedPersons.forEach(idx => {
+    const personOrder = tables[currentRow]?.persons?.[currentTable - 1]?.[idx] || {};
+
+    // Keine Bestellung → überspringen
+    if (Object.keys(personOrder).length === 0) return;
+
+    const ul = document.createElement("ul");
+    const title = document.createElement("h4");
+    title.textContent = `Reihe ${currentRow}, Tisch ${currentTable}, Person ${idx + 1}`;
+    ul.appendChild(title);
+
+    Object.values(personOrder).forEach(p => {
+      const qty = p.quantity || 0;
+      if (qty > 0) {
+        const subtotal = (p.price * qty).toFixed(2);
+        const li = document.createElement("li");
+        li.textContent = `${qty}x ${p.name} (${subtotal} €)`;
+        ul.appendChild(li);
+      }
+    });
+
+    box.appendChild(ul);
+  });
+}
+
+
+
+
+function updatePaymentTotal() {
+  let total = 0;
+
+  selectedPersons.forEach(idx => {
+    const personOrder = tables[currentRow]?.persons?.[currentTable - 1]?.[idx] || {};
+
+    Object.values(personOrder).forEach(product => {
+      const qty = product.quantity || 0;
+      const price = product.price || 0;
+      total += qty * price;
+    });
+  });
+
+  document.getElementById("paymentAmountToPay").textContent = total.toFixed(2);
+  updateChange();
+}
+
+
+
+
+
+    function addNumber(n) {
+      document.getElementById("paymentAmount").value += String(n);
+      updateChange();
+    }
+
+    function addComma() {
+      const i = document.getElementById("paymentAmount");
+      if (!i.value.includes(",")) i.value += ",";
+      updateChange();
+    }
+
+    function clearPayment() {
+      document.getElementById("paymentAmount").value = "";
+      updateChange();
+    }
+
+    function updateChange() {
+  const total = parseFloat(document.getElementById("paymentAmountToPay").textContent) || 0;
+  const paid = parseFloat((document.getElementById("paymentAmount").value || "0").replace(",", ".")) || 0;
+  const change = paid - total;
+
+  const changeElem = document.getElementById("changeAmount");
+  changeElem.textContent = change > 0 ? change.toFixed(2) : "0.00";
+  changeElem.style.color = change < 0 ? "#E74C3C" : "#75A466"; // Rot bei negativ, Grün sonst
+
+  const payBtn = document.querySelector(".ok-button");
+  if (paid < total) {
+    payBtn.disabled = true;
+    payBtn.style.backgroundColor = "#888"; // Deaktiviert optisch deutlich
+    payBtn.style.cursor = "not-allowed";
+  } else {
+    payBtn.disabled = false;
+    payBtn.style.backgroundColor = "#E74C3C";
+    payBtn.style.cursor = "pointer";
+  }
+}
+
+function completePayment() {
+  // Gleiches wie bisher, aber ohne alert(), stattdessen kurze visuelle Meldung
+  if (selectedPersons.length === 0) {
+    alert("Bitte mindestens eine Person wählen!");
+    return;
+  }
+  const total = parseFloat(document.getElementById("paymentAmountToPay").textContent) || 0;
+  const paid = parseFloat((document.getElementById("paymentAmount").value || "0").replace(",", ".")) || 0;
+  if (paid < total) {
+    alert("Zu wenig gezahlt!");
+    return;
+  }
+
+  const personNumbers = selectedPersons.map(idx => idx + 1);
+
+  console.log("Bezahlte Personen (echte Nummern):", personNumbers);
+
+  // Bestellungsliste löschen
+  socket.emit("clearCustomerOrders", {
+    row: currentRow,
+    table: currentTable,
+    persons: personNumbers
+  });
+
+  // Lokale Bestellungstabelle leeren
+  selectedPersons.forEach(idx => {
+    tables[currentRow].persons[currentTable - 1][idx] = {};
+  });
+
+  // Senden der orderPaid Events mit den korrekten IDs aus orderLogChips
+  selectedPersons.forEach(idx => {
+    const person = idx + 1;
+    const matchingOrders = orderLogChips.filter(order =>
+      order.row === currentRow &&
+      order.table === currentTable &&
+      order.person === person
+    );
+
+    matchingOrders.forEach(order => {
+      socket.emit("orderPaid", {
+  id: order.id,
+  bedienung: order.bedienung,
+  row: order.row,
+  table: order.table,
+  person: order.person,
+  order: order.order,
+  status: "bezahlt",
+  timestamp: Date.now()
+});
+
+      console.log("Sende orderPaid Event für Bestellung:", order.id);
+    });
+  });
+
+  saveOrdersToLocalStorage();
+  renderOrder();
+  updateTotalSum();
+
+ // Erfolgsnachricht im Dialog anzeigen
+  const card = document.querySelector(".payment-card");
+  const successMsg = document.createElement("p");
+  successMsg.textContent = "Zahlung erfolgreich abgeschlossen!";
+  successMsg.style.color = "#75A466";
+  successMsg.style.fontWeight = "700";
+  successMsg.style.textAlign = "center";
+  card.appendChild(successMsg);
+  setTimeout(() => successMsg.remove(), 2500);
+
+  togglePaymentDialog();
+}
+
+
+
+
+
+    // Reset aktueller Kunde
+    function resetOrder() {
+      tables[currentRow].persons[currentTable - 1][currentPerson - 1] = {};
+      if (sentOrders[currentRow]?.[currentTable]?.[currentPerson]) delete sentOrders[currentRow][currentTable][currentPerson];
+      saveOrdersToLocalStorage();
+      renderOrder();
+      updateTotalSum();
+    }
+
+    // Startdialog
+    function showStartDialog() {
+      document.getElementById("startDialog").style.display = "flex";
+    }
+
+function startNewSession() {
+  document.getElementById("startDialog").style.display = "none";
+  localStorage.clear();
+
+  tables = {};
+  sentOrders = {};
+
+  // 🔹 CONFIG.rows Reihen
+  for (let r = 1; r <= CONFIG.rows; r++) {
+    tables[String(r)] = { persons: [] };  // String(r) wie ursprünglich
+    sentOrders[r] = {};
+
+    // 🔹 CONFIG.tablesPerRow Tische
+    for (let t = 1; t <= CONFIG.tablesPerRow; t++) {
+      sentOrders[r][t] = {};
+
+      // 🔹 CONFIG.personsPerTable Personen pro Tisch
+      const persons = [];
+      for (let p = 0; p < CONFIG.personsPerTable; p++) {
+        persons.push({});
+      }
+      tables[String(r)].persons.push(persons);
+    }
+  }
+
+  // Rest der Funktion (tbody leeren etc.) bleibt gleich...
+  const tbody = document.querySelector("orderTable tbody");
+  if (tbody) tbody.innerHTML = "";
+  document.getElementById("totalSum").textContent = "0.00";
+  renderPersonButtons();
+  renderOrder();
+}
+
+
+
+function keepExistingOrders() {
+  document.getElementById("startDialog").style.display = "none";
+  syncSentOrdersWithTables();
+}
+
+function syncSentOrdersWithTables() {
+  // Dynamische Reihen-Array aus CONFIG generieren
+  const rows = [];
+  for (let i = 1; i <= CONFIG.rows; i++) {
+    rows.push(String(i));
+  }
+
+  rows.forEach(r => {
+    if (!sentOrders[r]) sentOrders[r] = {};
+
+    for (let t = 1; t <= CONFIG.tablesPerRow; t++) {
+      if (!sentOrders[r][t]) sentOrders[r][t] = {};
+
+      for (let p = 1; p <= CONFIG.personsPerTable; p++) {
+        const personOrder = tables[r]?.persons?.[t - 1]?.[p - 1] || {};
+
+        if (!sentOrders[r][t][p]) sentOrders[r][t][p] = {};
+
+        Object.values(personOrder).forEach(it => {
+          sentOrders[r][t][p][it.name] = it.quantity || 0;
+        });
+      }
+    }
+  });
+
+  saveOrdersToLocalStorage();
+}
+
+
+    // LocalStorage speichern und laden
+    function saveOrdersToLocalStorage() {
+      localStorage.setItem("tables", JSON.stringify(tables));
+      localStorage.setItem("sentOrders", JSON.stringify(sentOrders));
+    }
+
+    function loadOrdersFromLocalStorage() {
+      const t = localStorage.getItem("tables");
+      const s = localStorage.getItem("sentOrders");
+      if (t) tables = JSON.parse(t);
+      if (s) sentOrders = JSON.parse(s);
+    }
+
+    // Optional, Übersicht bei Änderung
+    function updateOrderDisplay() {
+      renderOrder();
+      updateTotalSum();
+    }
+    
+// 🥳 LUXUS LOADING SCREEN - PWA HOMESCREEN FIX
+function hideLoading() {
+  const loading = document.getElementById('loadingScreen');
+  if (loading) {
+    loading.classList.add('fade-out');
+    setTimeout(() => loading.remove(), 500);
+  }
+}
+
+function updatePersonalGreeting() {
+  const greeting = document.getElementById('personalGreeting');
+  if (greeting && bedienungName) {
+    greeting.textContent = `Vielen Dank ${bedienungName} für deine Mitarbeit ❤️`;
+  } else if (greeting) {
+    greeting.textContent = `Vielen Dank für deine Mitarbeit ❤️`;
+  }
+}
+
+function updateConnectionStatus(connected) {
+    const dot = document.getElementById('connectionDot');
+    const btn = document.getElementById('reconnectBtn');
+    
+    if (connected) {
+        // 🟢 ONLINE
+        dot.style.background = '#75A466';
+        dot.title = 'Online ✅';
+        btn.className = 'online';
+        btn.textContent = 'Online';
+        btn.title = 'Verbunden';
+    } else {
+        // 🔴 OFFLINE
+        dot.style.background = '#E74C3C';
+        dot.title = 'Offline ❌';
+        btn.className = 'offline';
+        btn.textContent = 'Offline';
+        btn.title = 'Tippen zum Verbinden';
+    }
+    
+    // IMMER sichtbar machen
+    btn.style.display = 'inline-block';
+}
+
+
+socket.on('disconnect', () => {
+  console.log('❌ Offline');
+  updateConnectionStatus(false);
+});
+
+// 🆙 100% RECONNECT
+document.getElementById('reconnectBtn').addEventListener('click', () => {
+  socket.disconnect();  // Sauber trennen
+  socket.connect();     // Sofort neu verbinden
+});
+
+// Initialstatus (NUR EINE MAL!)
+updateConnectionStatus(socket.connected);
+
+// 5s Loading → App Start
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('DOM geladen...');
+  setTimeout(() => {
+    hideLoading();
+    loadOrdersFromLocalStorage();
+    renderProductButtons();
+    renderRowButtons();
+    renderTableButtons();
+    renderPersonButtons();
+    selectRow(1);
+    selectTable(1);
+  }, 4000);
+});
+
+
+ 
+  </script>
+</body>
+</html>

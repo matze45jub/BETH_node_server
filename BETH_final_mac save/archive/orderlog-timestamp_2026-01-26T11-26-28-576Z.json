@@ -1,0 +1,19 @@
+[
+  {
+    "id": "122514433_Home_R1_T1_P1_Fanta_3_00_",
+    "bedienung": "Home",
+    "row": "1",
+    "table": 1,
+    "person": 1,
+    "order": {
+      "Fanta 3.00€": {
+        "name": "Fanta 3.00€",
+        "price": 3,
+        "quantity": 1,
+        "category": "getraenke"
+      }
+    },
+    "status": "bezahlt",
+    "timestamp": 1769426714436
+  }
+]

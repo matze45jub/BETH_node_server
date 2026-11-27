@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Theke Getränke - JBO Kürnach</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    /* Identischer CSS-Code wie Original */
+    body { font-family: Arial, sans-serif; background-color: #f3f3f3; margin: 0; padding: 20px; }
+    #header { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 20px; }
+    .title-block { text-align: center; }
+    .title-block h1 { margin: 0; font-size: 26px; }
+    .title-block h2 { margin: 0; font-size: 20px; font-weight: normal; }
+    #logo { height: 70px; margin-left: 20px; }
+    #top-controls { display: flex; gap: 12px; justify-content: center; margin-bottom: 15px; }
+    #top-controls button { padding: 10px 18px; border: none; border-radius: 8px; background-color: #d9534f; color: white; cursor: pointer; font-weight: bold; }
+    #top-controls button:hover { background-color: #c9302c; }
+    #orders { max-width: 1000px; margin: 0 auto; background-color: white; border-radius: 10px; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; text-align: center; border-bottom: 1px solid #ccc; }
+    th { background-color: #007bff; color: white; }
+    button.action-btn { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; background-color: #28a745; color: white; transition: background-color 0.3s; }
+    button.action-btn:hover:not(:disabled) { background-color: #218838; }
+    button:disabled { background-color: #ccc; cursor: not-allowed; }
+    .product-list { text-align: left; }
+    tr.status-offen { background-color: #fff8e1; }
+    tr.status-bezahlt { background-color: #ffb3b3; }
+    tr.status-ausgegeben { background-color: #c8e6c9; }
+    tr.served-highlight { background-color: rgba(0, 128, 0, 0.6) !important; transition: background-color 0.6s ease; }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div class="title-block">
+    <h1>Abend der Blasmusik - JBO Kürnach</h1>
+    <h2>Theke - Getränke</h2>  <!-- ✅ Geändert -->
+  </div>
+  <img id="logo" src="logo.png" alt="Vereinslogo">
+</div>
+
+<div id="top-controls">
+  <button id="resetRam">🧹 Arbeitsspeicher leeren</button>
+  <button id="resetDisk">💾 Festplatte löschen</button>
+</div>
+
+<div id="orders">
+  <table>
+    <thead>
+      <tr>
+        <th>Bestell-ID</th>
+        <th>Bedienung</th>
+        <th>Reihe</th>
+        <th>Tisch</th>
+        <th>Person</th>
+        <th>Produkte</th>
+        <th>Status</th>
+        <th>Aktion</th>
+      </tr>
+    </thead>
+    <tbody id="ordersBody">
+      <tr><td colspan="8">Lade Bestellungen...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+// ✅ KATEGORIE (getraenke oder essen)
+const THEKE_CATEGORY = 'getraenke';  // 'essen' für Essen-Theke
+
+const socket = io(window.location.origin);
+const ordersBody = document.getElementById("ordersBody");
+let orderLog = [];
+
+socket.on("connect", () => {
+  socket.emit("registerTheke");
+  console.log(`🔔 ${THEKE_CATEGORY.toUpperCase()}-THEKE verbunden`);
+});
+
+// ✅ renderOrders() MIT FILTER
+function renderOrders() {
+  ordersBody.innerHTML = "";
+  if(orderLog.length === 0){
+    ordersBody.innerHTML = `<tr><td colspan="8">Keine Bestellungen</td></tr>`;
+    return;
+  }
+  
+  let visibleCount = 0;
+  orderLog.slice().reverse().forEach(order => {
+    const categoryProducts = Object.values(order.order)
+      .filter(p => p.category === THEKE_CATEGORY);
+    
+    if (categoryProducts.length === 0) return;  // Überspringen
+    
+    const tr = document.createElement("tr");
+    tr.className = `status-${order.status}`;
+    
+    const products = categoryProducts.map(p => `${p.quantity}x ${p.name}`).join("<br>");
+    
+    tr.innerHTML = `
+      <td>${order.id}</td>
+      <td>${order.bedienung || "-"}</td>
+      <td>${order.row || "-"}</td>
+      <td>${order.table || "-"}</td>
+      <td>${order.person || "-"}</td>
+      <td class="product-list">${products}</td>
+      <td>${order.status}</td>
+ <td>
+  <button class="action-btn" ${(order.status === "ausgegeben" || order.status === "bezahlt") ? "disabled":""} onclick="markAsServed('${order.id}')">
+    Ausgegeben
+  </button>
+</td>
+
+    `;
+    ordersBody.appendChild(tr);
+    visibleCount++;
+  });
+  
+  console.log(`📊 ${THEKE_CATEGORY}: ${visibleCount} sichtbare Bestellungen`);
+}
+
+// ✅ ALLE WICHTIGEN EVENT-HANDLER (wie Haupt-Theke!)
+socket.on("newOrderToTheke", (order)=>{
+  console.log(`🔔 ${THEKE_CATEGORY}: Neue Bestellung ${order.id}`);
+  orderLog.push(order);
+  renderOrders();
+});
+
+socket.emit("requestInitialData");
+socket.on("initialOrderLog", (data)=>{
+  console.log(`🔄 ${THEKE_CATEGORY}: Initiale Bestellungen laden (${data.length})`);
+  orderLog = data;
+  renderOrders();
+});
+
+socket.on("bestellungStatusUpdate", (update)=>{
+  const idx = orderLog.findIndex(o => o.id===update.id);
+  if(idx>=0){
+    orderLog[idx].status = update.status;
+    console.log(`📝 ${THEKE_CATEGORY}: Status ${update.id} → ${update.status}`);
+    renderOrders();
+  }
+});
+
+socket.on("orderServed", (order)=>{
+  const idx = orderLog.findIndex(o => o.id === order.id);
+  if(idx>=0){
+    orderLog[idx].status = "ausgegeben";
+    renderOrders();
+    const rows = document.querySelectorAll("#ordersBody tr");
+    const row = rows[idx];
+    if(row){
+      row.classList.add("served-highlight");
+      setTimeout(()=>row.classList.remove("served-highlight"),1500);
+    }
+  }
+});
+
+socket.on("orderPaid", (paidOrder) => {
+  const idx = orderLog.findIndex(o => o.id === paidOrder.id);
+  if (idx >= 0) {
+    orderLog[idx].status = "bezahlt";
+    renderOrders();
+  }
+});
+
+socket.on("resetAllOrders", () => {
+  console.log(`🗑️ ${THEKE_CATEGORY}: Reset empfangen`);
+  orderLog = [];
+  renderOrders();
+});
+
+// Admin-Buttons (identisch)
+function markAsServed(orderId){
+  const idx = orderLog.findIndex(o => o.id === orderId);
+  if(idx >= 0){
+    socket.emit("orderServed", {id: orderId});
+  }
+}
+
+// DOMContentLoaded + Admin-Buttons (kopiere aus Theke.html)
+document.addEventListener("DOMContentLoaded", () => {
+  const resetRamBtn = document.getElementById("resetRam");
+  const resetDiskBtn = document.getElementById("resetDisk");
+
+  if (resetRamBtn) {
+    resetRamBtn.addEventListener("click", () => {
+      const pin = prompt("Admin-PIN für Arbeitsspeicher leeren:");
+      if (pin !== "1111") {
+        alert("PIN falsch oder Aktion verweigert.");
+        return;
+      }
+      socket.emit("adminResetRam", {}, (res) => {
+        if (!res || !res.ok) {
+          alert("Aktion verweigert.");
+          return;
+        }
+        alert("Arbeitsspeicher erfolgreich geleert (Admin).");
+      });
+    });
+  }
+
+  if (resetDiskBtn) {
+    resetDiskBtn.addEventListener("click", () => {
+      const pin = prompt("Admin-PIN für Festplatte löschen:");
+      if (pin !== "1111") {
+        alert("PIN falsch oder Aktion verweigert.");
+        return;
+      }
+      if (!confirm("⚠️ Wirklich ALLE Bestellungen löschen? Zuerst wird automatisch archiviert.")) {
+        return;
+      }
+      socket.emit("adminWipe", { pin: pin }, (res) => {
+        if (!res || !res.ok) {
+          alert("Aktion verweigert: " + (res?.error || "Unbekannter Fehler"));
+          return;
+        }
+        alert("Festplatte gelöscht und archiviert (Admin). Archivdatei: " + res.archive);
+      });
+    });
+  }
+});
+
+</script>
+
+</body>
+</html>

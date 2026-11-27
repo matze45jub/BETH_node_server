@@ -1,0 +1,19 @@
+[
+  {
+    "id": "123131717_frank_R1_T1_P1_Alkoholfreies_Hefe_3_60_",
+    "bedienung": "frank",
+    "row": "1",
+    "table": 1,
+    "person": 1,
+    "order": {
+      "Alkoholfreies Hefe 3.60€": {
+        "name": "Alkoholfreies Hefe 3.60€",
+        "price": 3.6,
+        "quantity": 1,
+        "category": "getraenke"
+      }
+    },
+    "status": "offen",
+    "timestamp": 1769427091717
+  }
+]
